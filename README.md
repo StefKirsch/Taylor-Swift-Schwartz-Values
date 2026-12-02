@@ -34,19 +34,31 @@ Treat the scores as model predictions about the text. Line-based segmentation is
 
 ## Plot values by lyric line
 
-Use the existing scores to generate one PNG per song in `values-by-segment/` without loading the model.
+Use the existing scores to generate one interactive HTML heatmap per song in `values-by-segment/` without loading the model.
 
 ```powershell
 uv run main.py --plot-only
 ```
 
-Use `--plot` to save the figures after classification. You can provide an output directory and choose PNG, PDF, or SVG.
+Use `--plot` to save the heatmaps after classification. You can also specify an output directory.
 
 ```powershell
-uv run main.py --plot figures --plot-format pdf
+uv run main.py --plot figures
 ```
 
 The script generates a separate heatmap for every song record in the results file. Figure filenames use the song IDs, with a suffix when needed to keep names unique. Each row is a Schwartz value, and every analyzed lyric line is numbered on the horizontal axis from 1. The top-left triangle shows attainment from white at 0 to deep blue at 1. The bottom-right triangle shows constraint from white at 0 to dark yellow at 1. Each triangle also shows its score rounded to one decimal place. Use `--output` with `--plot-only` to read a different results file.
+
+### Explore and export interactive heatmaps
+
+Open a song's `.html` file in `values-by-segment/` in your browser. Each file embeds the lyric text and works offline. Hover over any part of a column, or focus it with Tab, to preview its lyric text. If a column was scored as a multi-line segment, the preview shows the full segment.
+
+Choose **Both**, **Attained only**, or **Constrained only** under **Show scores**. Single-score views fill each cell with the selected score. Use **Download PNG** or **Download SVG** to save the selected heatmap as a static image. The lyric overlay is available in the HTML file.
+
+Use `--plot-metric attained` or `--plot-metric constrained` to set the opening view.
+
+```powershell
+uv run main.py --plot-only --plot-metric attained
+```
 
 ## AI use
 

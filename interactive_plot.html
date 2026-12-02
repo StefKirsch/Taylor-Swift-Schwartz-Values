@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} · Schwartz values by lyric line</title>
+  <style>
+    body {
+      margin: 0;
+      color: #263342;
+      background: #f7f9fb;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .65rem;
+      padding: .8rem 1rem;
+      border-bottom: 1px solid #d7dee8;
+      background: white;
+    }
+    select, .download {
+      padding: .35rem .65rem;
+      border: 1px solid #b4c0cf;
+      border-radius: .3rem;
+      background: white;
+      color: inherit;
+      font: inherit;
+      line-height: 1.4;
+    }
+    .download { text-decoration: none; }
+    .download:not(:disabled) { cursor: pointer; }
+    .hint, #export-status { margin: .65rem 1rem 0; font-size: .9rem; }
+    #export-status:empty { display: none; }
+    #chart-scroll { overflow-x: auto; }
+    .chart { position: relative; width: ${display_width}px; }
+    #chart-image { display: block; }
+    #columns {
+      position: absolute;
+      display: flex;
+      left: ${grid_left};
+      top: ${grid_top};
+      width: ${grid_width};
+      height: ${grid_height};
+    }
+    #columns button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    #columns button:hover, #columns button:focus-visible {
+      outline: 2px solid #263342;
+      outline-offset: -2px;
+    }
+    #preview {
+      position: fixed;
+      z-index: 1;
+      box-sizing: border-box;
+      max-width: min(28rem, calc(100vw - 1rem));
+      padding: .5rem .75rem;
+      border: 1px solid #b4c0cf;
+      border-radius: .3rem;
+      background: white;
+      box-shadow: 0 2px 8px #26334226;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+    #preview-label { display: block; font-size: .8rem; }
+    #preview-line { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="toolbar">
+      <label for="metric">Show scores</label>
+      <select id="metric">${options}</select>
+      <button id="download-png" class="download" type="button">Download PNG</button>
+      <a id="download-svg" class="download" download>Download SVG</a>
+    </div>
+    <p id="export-status" role="status"></p>
+    <p class="hint">Hover over a column or select it to preview its lyric line.</p>
+    <noscript><p class="hint">Enable JavaScript to view this heatmap.</p></noscript>
+    <div id="chart-scroll">
+      <div class="chart" data-filename="${filename}">
+        <img id="chart-image" width="${display_width}" height="${display_height}"
+             alt="Schwartz value scores by lyric line for ${title}">
+        <div id="columns" role="group" aria-label="Lyric line previews">${columns}</div>
+      </div>
+    </div>
+    <div id="preview" role="tooltip" hidden>
+      <strong id="preview-label"></strong>
+      <span id="preview-line"></span>
+    </div>
+  </main>
+  <script type="application/json" id="charts">${images}</script>
+  <script>
+    const filter = document.getElementById("metric");
+    const chart = document.getElementById("chart-image");
+    const chartScroll = document.getElementById("chart-scroll");
+    const downloadSvg = document.getElementById("download-svg");
+    const downloadPng = document.getElementById("download-png");
+    const status = document.getElementById("export-status");
+    const filename = chart.parentElement.dataset.filename;
+    const charts = JSON.parse(document.getElementById("charts").textContent);
+    const chartUrls = new Map();
+    const preview = document.getElementById("preview");
+    const previewLabel = document.getElementById("preview-label");
+    const previewLine = document.getElementById("preview-line");
+    let activeColumn;
+    let previewAnchoredToColumn = false;
+
+    function chartUrl(view) {
+      if (!chartUrls.has(view)) {
+        const bytes = Uint8Array.from(atob(charts[view]), character => character.charCodeAt(0));
+        const svg = new Blob([bytes], {type: "image/svg+xml"});
+        chartUrls.set(view, URL.createObjectURL(svg));
+      }
+      return chartUrls.get(view);
+    }
+
+    function updateView() {
+      const view = filter.value;
+      chart.src = chartUrl(view);
+      downloadSvg.href = chart.src;
+      downloadSvg.download = filename + "-" + view + ".svg";
+      status.textContent = "";
+      hidePreview();
+    }
+
+    function hidePreview() {
+      preview.hidden = true;
+      activeColumn = null;
+      previewAnchoredToColumn = false;
+    }
+
+    function showPreview(column, x, y, anchoredToColumn = false) {
+      previewAnchoredToColumn = anchoredToColumn;
+      if (activeColumn !== column) {
+        previewLabel.textContent = column.dataset.label;
+        previewLine.textContent = column.dataset.line;
+        preview.hidden = false;
+        activeColumn = column;
+      }
+      const gap = 12;
+      const inset = 8;
+      const width = document.documentElement.clientWidth;
+      const height = document.documentElement.clientHeight;
+      const left = Math.min(x + gap, width - preview.offsetWidth - inset);
+      const top = y + gap + preview.offsetHeight + inset > height
+        ? y - gap - preview.offsetHeight : y + gap;
+      preview.style.left = Math.max(inset, left) + "px";
+      preview.style.top = Math.max(inset, top) + "px";
+    }
+
+    function previewAtColumn(column) {
+      const bounds = column.getBoundingClientRect();
+      const viewport = document.documentElement;
+      if (bounds.right <= 0 || bounds.left >= viewport.clientWidth ||
+          bounds.bottom <= 0 || bounds.top >= viewport.clientHeight) {
+        hidePreview();
+        return;
+      }
+      showPreview(column, bounds.left + bounds.width / 2, Math.max(bounds.top, 0), true);
+    }
+
+    function repositionPreview() {
+      if (activeColumn && previewAnchoredToColumn) previewAtColumn(activeColumn);
+      else hidePreview();
+    }
+
+    for (const column of document.querySelectorAll("#columns button")) {
+      column.addEventListener("pointermove", event => showPreview(column, event.clientX, event.clientY));
+      column.addEventListener("pointerleave", () => {
+        if (!previewAnchoredToColumn) hidePreview();
+      });
+      column.addEventListener("focus", () => previewAtColumn(column));
+      column.addEventListener("click", () => previewAtColumn(column));
+      column.addEventListener("blur", hidePreview);
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") hidePreview();
+    });
+    chartScroll.addEventListener("scroll", repositionPreview);
+    window.addEventListener("scroll", repositionPreview);
+    window.addEventListener("resize", repositionPreview);
+
+    downloadPng.addEventListener("click", async () => {
+      const view = filter.value;
+      downloadPng.disabled = true;
+      status.textContent = "";
+      try {
+        const image = new Image();
+        image.src = chartUrl(view);
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = ${export_width};
+        canvas.height = ${export_height};
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!png) throw new Error("PNG export failed");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(png);
+        link.download = filename + "-" + view + ".png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      } catch {
+        status.textContent = "Could not export a PNG. Download the SVG to save this view.";
+      } finally {
+        downloadPng.disabled = false;
+      }
+    });
+
+    filter.addEventListener("change", updateView);
+    updateView();
+  </script>
+</body>
+</html>

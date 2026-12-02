@@ -24,6 +24,7 @@ ai_usage:
       hosting: cloud_vendor
       purpose:
         - Implement and test the software against creator-provided specifications.
+        - Verify command-line workflows, browser interactions, and image exports using sample results.
         - Configure and lock dependencies and maintain Git ignore rules.
         - Draft documentation, add licensing notices, and update the AI declaration.
     - name: OpenAI ChatGPT
@@ -36,10 +37,10 @@ ai_usage:
         end: "2026-12-02"
       purpose:
         - Generate synthetic English-language song lyrics from creator-provided specifications.
-# For the stated use, the software produces numerical annotations for research.
-# Where the Act applies, this use falls outside the prohibited practices,
-# high-risk criteria, and transparency cases in Articles 5, 6, and 50 and
-# Annexes I and III.
+# For the stated research use, the classification concerns numerical text
+# annotations. Where the Act applies, this use falls outside the prohibited
+# practices, high-risk criteria, and transparency cases in Articles 5, 6,
+# and 50 and Annexes I and III.
 # https://ai-act-service-desk.ec.europa.eu/en/ai-act-explorer
 compliance_eu_ai_act:
   classification: minimal_risk

@@ -184,14 +184,14 @@ def main() -> None:
         nargs="?",
         const=DEFAULT_PLOT_DIR,
         metavar="DIR",
-        help="save one plot per song (default directory: values-by-segment)",
+        help="save one interactive HTML heatmap per song (default directory: values-by-segment)",
     )
     parser.add_argument(
-        "--plot-only", action="store_true", help="plot every song in the existing JSON Lines file"
+        "--plot-only", action="store_true", help="save HTML heatmaps from the existing JSON Lines file"
     )
     parser.add_argument(
-        "--plot-format", choices=("png", "pdf", "svg"), default="png",
-        help="figure format (default: png)",
+        "--plot-metric", choices=("both", "attained", "constrained"), default="both",
+        help="scores to show when the heatmap opens (default: both)",
     )
     args = parser.parse_args()
 
@@ -210,7 +210,7 @@ def main() -> None:
         from plot_values import save_plots
 
         try:
-            count = save_plots(args.output, plot_dir, args.plot_format)
+            count = save_plots(args.output, plot_dir, args.plot_metric)
         except (OSError, ValueError) as error:
             parser.exit(1, f"Could not save the song figures. {error}\n")
         unit = "figure" if count == 1 else "figures"
