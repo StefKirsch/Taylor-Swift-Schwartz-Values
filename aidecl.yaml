@@ -7,21 +7,24 @@ ai_usage:
   used: true
   level: significant
   summary: >-
-    A coding agent built and tested the project according to the creator's
-    methodological specifications. A chatbot generated a synthetic
-    dataset of ten English-language song lyrics,
+    Codex implemented, tested, and documented software based on the creator's
+    methodological specifications. ChatGPT generated synthetic lyric inputs.
+  activities:
+    - code_generation
+    - testing
+    - documentation
+    - dependency_management
+    - repository_configuration
+    - synthetic_data_generation
   tools:
     - name: OpenAI Codex
       vendor: OpenAI
       type: agent
       hosting: cloud_vendor
       purpose:
-        - Implement the command-line pipeline, automatic model retrieval, and progress display.
-        - Filter square-bracketed section labels from lyric segments and verify the filtering.
-        - Implement and test per-song figures of Schwartz scores by lyric segment.
-        - Configure and lock the project's dependencies.
-        - Configure Git to ignore generated outputs and temporary files while keeping lyric inputs trackable.
-        - Write project documentation and verify the pipeline and output format.
+        - Implement and test the software against creator-provided specifications.
+        - Configure and lock dependencies and maintain Git ignore rules.
+        - Draft project documentation and update the AI declaration.
     - name: OpenAI ChatGPT
       vendor: OpenAI
       type: assistant
@@ -31,15 +34,15 @@ ai_usage:
         start: "2026-12-02"
         end: "2026-12-02"
       purpose:
-        - Generate ten synthetic English-language song lyrics.
-        - Follow creator-provided specifications for lyrical style, narrative structure, emotional themes, syntax, repetition, and section dimensions.
-# Assessment based on the intended use and the high-risk criteria in Article 6 and Annex III.
-# https://eur-lex.europa.eu/eli/reg/2024/1689
+        - Generate synthetic English-language song lyrics from creator-provided specifications.
+# For the stated use, the software produces numerical annotations for research.
+# Where the Act applies, this use falls outside the prohibited practices,
+# high-risk criteria, and transparency cases in Articles 5, 6, and 50 and
+# Annexes I and III.
+# https://ai-act-service-desk.ec.europa.eu/en/ai-act-explorer
 compliance_eu_ai_act:
   classification: minimal_risk
-  intended_purpose: >-
-    Local scholarly analysis of English song lyrics using the pretrained
-    Hierocles of Alexandria classifier to score refined Schwartz values in text.
+  intended_purpose: Scholarly research on values expressed in English-language song lyrics.
 declaration:
   date: "2026-12-02"
   declared_by: "[Name or team]"
