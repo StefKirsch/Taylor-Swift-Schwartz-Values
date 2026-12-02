@@ -1,0 +1,12 @@
+# Local Python environment and bytecode
+/.venv/
+__pycache__/
+*.py[cod]
+
+# Generated analysis outputs
+/results.jsonl
+/values-by-segment.png
+/values-by-segment/
+
+# Temporary files from interrupted writes in the project root
+/tmp????????

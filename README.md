@@ -1,0 +1,53 @@
+# Taylor Swift Schwartz Values
+
+Score song lyrics for the 19 refined Schwartz values with the ValuesML-trained Hierocles of Alexandria classifier. Each song is a document, with one segment per lyric line after filtering blank lines and section labels.
+
+## Run the sample
+
+Open PowerShell in this project folder and run the following command. The `uv` package manager sets up Python 3.11 and installs the versions recorded in `uv.lock`. [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+
+```powershell
+uv run main.py
+```
+
+The included `lyrics/anti-hero.txt` contains the supplied one-line excerpt. The command automatically downloads the pinned Hierocles of Alexandria checkpoint from Hugging Face on the first run. Allow about 17 GB for the weights. Rerunning the command after an interruption fetches the missing files, and later runs can load the complete cache offline. [Model checkpoint](https://huggingface.co/SotirisLegkas/multi-head-xlm-xl-tokens-38/tree/0cabc94028e02563bfbc1d733ad22b16b1403afe)
+
+The classifier uses CPU inference on machines without a supported CUDA GPU, including those with Intel Iris Xe only. CPU inference needs enough available memory to load the model and can be slow.
+
+After the model loads, the progress bar shows the current song, completed lyric lines across the corpus, elapsed time, and an estimated time remaining as lines finish. Progress goes to stderr, leaving stdout available for the printed JSON.
+
+## Add songs
+
+Save UTF-8 `.txt` files directly in `lyrics/`, one song per file. Use a distinct filename for each song and keep the original lyric line breaks. The filename without `.txt` becomes the song ID. The script processes files in filename order, trims surrounding whitespace from each line, and skips blank lines and standalone square-bracketed labels such as `[Verse 1]` and `[Chorus]`. It preserves repeated lines and their order, including lyrics with inline brackets. Replace the sample with your full text when you are ready to classify that song.
+
+To use a different input directory and output file, pass their paths when you run the script. `--cpu` forces CPU inference.
+
+```powershell
+uv run main.py --lyrics-dir lyrics --output results.jsonl --cpu
+```
+
+## Read the results
+
+Each line of `results.jsonl` is one JSON object with the song `id`, `language`, `segments`, and `values`. The `values` list follows the same order as `segments`. Each entry contains an `attained` and a `constrained` score for each of the 19 refined values. The script also prints each song's JSON in a readable multi-line format.
+
+Treat the scores as model predictions about the text. Line-based segmentation is a research choice for lyrics, and the classifier can use the two previous segments within a song as context. Record the corpus version, transcription choices, and segmentation rules when reporting results. [Classifier implementation](https://github.com/touche-webis-de/valueeval24-hierocles-of-alexandria/blob/9759b872a8ffc2eee3b3ecd0bacaeb465af74d00/src/valueeval24_hierocles_of_alexandria/value_classifier.py) · [GESIS Methods Hub tutorial](https://methodshub.gesis.org/library/tutorials/pyvalues-tutorial/2/) · [pyvalues documentation](https://valueeval.github.io/pyvalues/v0.11.1/)
+
+## Plot values by lyric segment
+
+Use the existing scores to generate one PNG per song in `values-by-segment/` without loading the model.
+
+```powershell
+uv run main.py --plot-only
+```
+
+Use `--plot` to save the figures after classification. You can provide an output directory and choose PNG, PDF, or SVG.
+
+```powershell
+uv run main.py --plot figures --plot-format pdf
+```
+
+The script generates a separate figure for every song record in the results file. Figure filenames use the song IDs, with a suffix when needed to keep names unique. Each figure has one row per value, and lyric segments run from left to right. Attained bars extend upward and constrained bars extend downward. Heights are proportional to the original scores on a shared scale across the figures. Use `--output` with `--plot-only` to read a different results file.
+
+## AI use
+
+The project's development disclosure and intended use under the EU AI Act are recorded in [aidecl.yaml](aidecl.yaml). [AI Declaration Format](https://aidecl.org/)

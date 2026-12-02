@@ -1,0 +1,45 @@
+schema_version: "1.0.0"
+project:
+  name: swift-values
+  version: "0.1.0"
+  content_type: software
+ai_usage:
+  used: true
+  level: significant
+  summary: >-
+    A coding agent built and tested the project according to the creator's
+    methodological specifications. A chatbot generated a synthetic
+    dataset of ten English-language song lyrics,
+  tools:
+    - name: OpenAI Codex
+      vendor: OpenAI
+      type: agent
+      hosting: cloud_vendor
+      purpose:
+        - Implement the command-line pipeline, automatic model retrieval, and progress display.
+        - Filter square-bracketed section labels from lyric segments and verify the filtering.
+        - Implement and test per-song figures of Schwartz scores by lyric segment.
+        - Configure and lock the project's dependencies.
+        - Configure Git to ignore generated outputs and temporary files while keeping lyric inputs trackable.
+        - Write project documentation and verify the pipeline and output format.
+    - name: OpenAI ChatGPT
+      vendor: OpenAI
+      type: assistant
+      model: GPT-6.2
+      hosting: cloud_vendor
+      period:
+        start: "2026-12-02"
+        end: "2026-12-02"
+      purpose:
+        - Generate ten synthetic English-language song lyrics.
+        - Follow creator-provided specifications for lyrical style, narrative structure, emotional themes, syntax, repetition, and section dimensions.
+# Assessment based on the intended use and the high-risk criteria in Article 6 and Annex III.
+# https://eur-lex.europa.eu/eli/reg/2024/1689
+compliance_eu_ai_act:
+  classification: minimal_risk
+  intended_purpose: >-
+    Local scholarly analysis of English song lyrics using the pretrained
+    Hierocles of Alexandria classifier to score refined Schwartz values in text.
+declaration:
+  date: "2026-12-02"
+  declared_by: "[Name or team]"
