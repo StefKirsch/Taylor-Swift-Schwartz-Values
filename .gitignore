@@ -5,7 +5,6 @@ __pycache__/
 
 # Generated analysis outputs
 /results.jsonl
-/values-by-segment.png
 /values-by-segment/
 
 # Temporary files from interrupted writes in the project root
