@@ -32,7 +32,7 @@ Each line of `results.jsonl` is one JSON object with the song `id`, `language`, 
 
 Treat the scores as model predictions about the text. Line-based segmentation is a research choice for lyrics, and the classifier can use the two previous segments within a song as context. Record the corpus version, transcription choices, and segmentation rules when reporting results. [Classifier implementation](https://github.com/touche-webis-de/valueeval24-hierocles-of-alexandria/blob/9759b872a8ffc2eee3b3ecd0bacaeb465af74d00/src/valueeval24_hierocles_of_alexandria/value_classifier.py) · [GESIS Methods Hub tutorial](https://methodshub.gesis.org/library/tutorials/pyvalues-tutorial/2/) · [pyvalues documentation](https://valueeval.github.io/pyvalues/v0.11.1/)
 
-## Plot values by lyric segment
+## Plot values by lyric line
 
 Use the existing scores to generate one PNG per song in `values-by-segment/` without loading the model.
 
@@ -46,7 +46,7 @@ Use `--plot` to save the figures after classification. You can provide an output
 uv run main.py --plot figures --plot-format pdf
 ```
 
-The script generates a separate figure for every song record in the results file. Figure filenames use the song IDs, with a suffix when needed to keep names unique. Each figure has one row per value, and lyric segments run from left to right. Attained bars extend upward and constrained bars extend downward. Heights are proportional to the original scores on a shared scale across the figures. Use `--output` with `--plot-only` to read a different results file.
+The script generates a separate heatmap for every song record in the results file. Figure filenames use the song IDs, with a suffix when needed to keep names unique. Each row is a Schwartz value, and every analyzed lyric line is numbered on the horizontal axis from 1. The top-left triangle shows attainment from white at 0 to deep blue at 1. The bottom-right triangle shows constraint from white at 0 to dark yellow at 1. Each triangle also shows its score rounded to one decimal place. Use `--output` with `--plot-only` to read a different results file.
 
 ## AI use
 
