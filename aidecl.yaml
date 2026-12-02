@@ -3,6 +3,7 @@ project:
   name: swift-values
   version: "0.1.0"
   content_type: software
+  license: MIT
 ai_usage:
   used: true
   level: significant
@@ -24,7 +25,7 @@ ai_usage:
       purpose:
         - Implement and test the software against creator-provided specifications.
         - Configure and lock dependencies and maintain Git ignore rules.
-        - Draft project documentation and update the AI declaration.
+        - Draft documentation, add licensing notices, and update the AI declaration.
     - name: OpenAI ChatGPT
       vendor: OpenAI
       type: assistant

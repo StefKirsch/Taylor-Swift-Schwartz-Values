@@ -10,7 +10,7 @@ Open PowerShell in this project folder and run the following command. The `uv` p
 uv run main.py
 ```
 
-The included `lyrics/anti-hero.txt` contains the supplied one-line excerpt. The command automatically downloads the pinned Hierocles of Alexandria checkpoint from Hugging Face on the first run. Allow about 17 GB for the weights. Rerunning the command after an interruption fetches the missing files, and later runs can load the complete cache offline. [Model checkpoint](https://huggingface.co/SotirisLegkas/multi-head-xlm-xl-tokens-38/tree/0cabc94028e02563bfbc1d733ad22b16b1403afe)
+The `lyrics/` directory contains three synthetic songs. The command automatically downloads the pinned Hierocles of Alexandria checkpoint from Hugging Face on the first run. Allow about 17 GB for the weights. Rerunning the command after an interruption fetches the missing files, and later runs can load the complete cache offline. [Model checkpoint](https://huggingface.co/SotirisLegkas/multi-head-xlm-xl-tokens-38/tree/0cabc94028e02563bfbc1d733ad22b16b1403afe)
 
 The classifier uses CPU inference on machines without a supported CUDA GPU, including those with Intel Iris Xe only. CPU inference needs enough available memory to load the model and can be slow.
 
@@ -18,7 +18,7 @@ After the model loads, the progress bar shows the current song, completed lyric 
 
 ## Add songs
 
-Save UTF-8 `.txt` files directly in `lyrics/`, one song per file. Use a distinct filename for each song and keep the original lyric line breaks. The filename without `.txt` becomes the song ID. The script processes files in filename order, trims surrounding whitespace from each line, and skips blank lines and standalone square-bracketed labels such as `[Verse 1]` and `[Chorus]`. It preserves repeated lines and their order, including lyrics with inline brackets. Replace the sample with your full text when you are ready to classify that song.
+Save UTF-8 `.txt` files directly in `lyrics/`, one song per file. Use a distinct filename for each song and keep the original lyric line breaks. The filename without `.txt` becomes the song ID. The script processes files in filename order, trims surrounding whitespace from each line, and skips blank lines and standalone square-bracketed labels such as `[Verse 1]` and `[Chorus]`. It preserves repeated lines and their order, including lyrics with inline brackets.
 
 To use a different input directory and output file, pass their paths when you run the script. `--cpu` forces CPU inference.
 
@@ -51,3 +51,9 @@ The script generates a separate heatmap for every song record in the results fil
 ## AI use
 
 The project's development disclosure and intended use under the EU AI Act are recorded in [aidecl.yaml](aidecl.yaml). [AI Declaration Format](https://aidecl.org/)
+
+## Licensing
+
+The software and its documentation are available under the [MIT License](LICENSE).
+
+All files in `lyrics/` are covered by the [CC0 1.0 Universal public domain dedication](lyrics/LICENSE).
