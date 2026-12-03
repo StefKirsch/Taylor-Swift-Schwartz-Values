@@ -9,7 +9,7 @@ ai_usage:
   level: significant
   summary: >-
     Codex implemented, tested, and documented software based on the creator's
-    methodological specifications. ChatGPT generated synthetic lyric inputs.
+    methodological specifications. ChatGPT generated synthetic sample data.
   activities:
     - code_generation
     - testing
@@ -24,7 +24,6 @@ ai_usage:
       hosting: cloud_vendor
       purpose:
         - Implement and test the software against creator-provided specifications.
-        - Verify command-line workflows, browser interactions, and image exports using sample results.
         - Configure and lock dependencies and maintain Git ignore rules.
         - Draft documentation, add licensing notices, and update the AI declaration.
     - name: OpenAI ChatGPT
@@ -36,15 +35,14 @@ ai_usage:
         start: "2026-12-02"
         end: "2026-12-02"
       purpose:
-        - Generate synthetic English-language song lyrics from creator-provided specifications.
-# For the stated research use, the classification concerns numerical text
-# annotations. Where the Act applies, this use falls outside the prohibited
-# practices, high-risk criteria, and transparency cases in Articles 5, 6,
-# and 50 and Annexes I and III.
-# https://ai-act-service-desk.ec.europa.eu/en/ai-act-explorer
+        - Generate synthetic sample data from creator-provided specifications.
+# For the intended research use, the planned MIT release of this codebase is
+# expected to qualify for the open-source exclusion in Article 2(12), subject
+# to the exceptions for high-risk systems and systems covered by Articles 5 or 50.
+# https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2
 compliance_eu_ai_act:
   classification: minimal_risk
-  intended_purpose: Scholarly research on values expressed in English-language song lyrics.
+  intended_purpose: Scholarly research.
 declaration:
   date: "2026-12-02"
   declared_by: "Stefan Kirsch"
