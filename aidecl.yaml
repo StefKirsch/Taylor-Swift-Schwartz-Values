@@ -9,7 +9,7 @@ ai_usage:
   level: significant
   summary: >-
     Codex implemented, tested, and documented software based on the creator's
-    methodological specifications. ChatGPT generated synthetic sample data.
+    methodological specifications. ChatGPT generated synthetic sample lyrics.
   activities:
     - code_generation
     - testing
@@ -23,9 +23,7 @@ ai_usage:
       type: agent
       hosting: cloud_vendor
       purpose:
-        - Implement and test the software against creator-provided specifications.
-        - Configure and lock dependencies and maintain Git ignore rules.
-        - Draft documentation, add licensing notices, and update the AI declaration.
+        - Codebase development.
     - name: OpenAI ChatGPT
       vendor: OpenAI
       type: assistant
@@ -35,7 +33,7 @@ ai_usage:
         start: "2026-12-02"
         end: "2026-12-02"
       purpose:
-        - Generate synthetic sample data from creator-provided specifications.
+        - Generate synthetic sample lyrics from creator-provided specifications.
 # For the intended research use, the planned MIT release of this codebase is
 # expected to qualify for the open-source exclusion in Article 2(12), subject
 # to the exceptions for high-risk systems and systems covered by Articles 5 or 50.
