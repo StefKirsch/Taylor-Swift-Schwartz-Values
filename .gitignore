@@ -9,3 +9,5 @@ __pycache__/
 
 # Temporary files from interrupted writes in the project root
 /tmp????????
+
+AGENTS.md
