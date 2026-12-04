@@ -1,6 +1,6 @@
 # Taylor Swift Schwartz Values
 
-Score song lyrics for the 19 refined Schwartz values with the ValuesML-trained Hierocles of Alexandria classifier. Each song is a document, with one segment per lyric line after filtering blank lines and section labels.
+Score song lyrics for the 19 refined Schwartz values with the ValuesML-trained Hierocles of Alexandria classifier. Each song is a document that can be scored by line, part, or whole song.
 
 ## Run the sample
 
@@ -14,11 +14,11 @@ The `lyrics/` directory contains three synthetic songs. The command automaticall
 
 The classifier uses CPU inference on machines without a supported CUDA GPU, including those with Intel Iris Xe only. CPU inference needs enough available memory to load the model and can be slow.
 
-After the model loads, the progress bar shows the current song, completed lyric lines across the corpus, elapsed time, and an estimated time remaining as lines finish. Progress goes to stderr, leaving stdout available for the printed JSON.
+After the model loads, the progress bar shows the current song, completed segments across the corpus, elapsed time, and an estimated time remaining. Progress goes to stderr, leaving stdout available for the printed JSON.
 
 ## Add songs
 
-Save UTF-8 `.txt` files directly in `lyrics/`, one song per file. Use a distinct filename for each song and keep the original lyric line breaks. The filename without `.txt` becomes the song ID. The script processes files in filename order, trims surrounding whitespace from each line, and skips blank lines and standalone square-bracketed labels such as `[Verse 1]` and `[Chorus]`. It preserves repeated lines and their order, including lyrics with inline brackets.
+Save UTF-8 `.txt` files directly in `lyrics/`, one song per file. Use a distinct filename for each song and keep the original lyric line breaks. The filename without `.txt` becomes the song ID. Mark the first song part with a standalone square-bracketed label such as `[Verse 1]`. Put the title, if present, above that label. Scoring starts with the lyrics after the first label and skips all standalone section labels. The script trims surrounding whitespace and keeps repeated lines and lyrics containing inline brackets.
 
 To use a different input directory and output file, pass their paths when you run the script. `--cpu` forces CPU inference.
 
@@ -26,13 +26,23 @@ To use a different input directory and output file, pass their paths when you ru
 uv run main.py --lyrics-dir lyrics --output results.jsonl --cpu
 ```
 
+## Choose the segmentation
+
+- `line` scores each nonblank lyric line separately. This is the default.
+- `part` scores each lyric block separated by a blank line or a standalone bracketed heading.
+- `song` submits the entire song as a single segment. The classifier caps input at 512 tokens, so long text can be truncated.
+
+```powershell
+uv run main.py --segment-on part --plot
+```
+
 ## Read the results
 
-Each line of `results.jsonl` is one JSON object with the song `id`, `language`, `segments`, and `values`. The `values` list follows the same order as `segments`. Each entry contains an `attained` and a `constrained` score for each of the 19 refined values. The script also prints each song's JSON in a readable multi-line format.
+Each line of `results.jsonl` is one JSON object with the song `id`, `language`, `segment_on`, `segments`, and `values`. The `values` list follows the same order as `segments`. Each entry contains an `attained` and a `constrained` score for each of the 19 refined values. The script also prints each song's JSON in a readable multi-line format.
 
-Treat the scores as model predictions about the text. Line-based segmentation is a research choice for lyrics, and the classifier can use the two previous segments within a song as context. Record the corpus version, transcription choices, and segmentation rules when reporting results. [Classifier implementation](https://github.com/touche-webis-de/valueeval24-hierocles-of-alexandria/blob/9759b872a8ffc2eee3b3ecd0bacaeb465af74d00/src/valueeval24_hierocles_of_alexandria/value_classifier.py) · [GESIS Methods Hub tutorial](https://methodshub.gesis.org/library/tutorials/pyvalues-tutorial/2/) · [pyvalues documentation](https://valueeval.github.io/pyvalues/v0.11.1/)
+Treat the scores as model predictions about the text. The classifier can use the two previous segments within a song as context. Record the corpus version, transcription choices, and segmentation rules when reporting results. [Classifier implementation](https://github.com/touche-webis-de/valueeval24-hierocles-of-alexandria/blob/9759b872a8ffc2eee3b3ecd0bacaeb465af74d00/src/valueeval24_hierocles_of_alexandria/value_classifier.py) · [GESIS Methods Hub tutorial](https://methodshub.gesis.org/library/tutorials/pyvalues-tutorial/2/) · [pyvalues documentation](https://valueeval.github.io/pyvalues/v0.11.1/)
 
-## Plot values by lyric line
+## Plot values by segment
 
 Use the existing scores to generate one interactive HTML heatmap per song in `values-by-segment/` without loading the model.
 
@@ -46,7 +56,9 @@ Use `--plot` to save the heatmaps after classification. You can also specify an 
 uv run main.py --plot figures
 ```
 
-The script generates a separate heatmap for every song record in the results file. Figure filenames use the song IDs, with a suffix when needed to keep names unique. Each row is a Schwartz value, and every analyzed lyric line is numbered on the horizontal axis from 1. The top-left triangle shows attainment from white at 0 to deep blue at 1. The bottom-right triangle shows constraint from white at 0 to dark yellow at 1. Each triangle also shows its score rounded to one decimal place. Use `--output` with `--plot-only` to read a different results file.
+The script generates a separate heatmap for every song record in the results file. Figure filenames use the song IDs, with a suffix when needed to keep names unique. Rows are Schwartz values, and columns are numbered in the order they were scored. The x-axis uses the saved segmentation mode. For older results, multiline text is treated as `part` and single-line text as `line`. Use `--plot-only --segment-on MODE` to label older results explicitly. Use `--output` with `--plot-only` to read a different results file.
+
+The top-left triangle shows attainment from white at 0 to deep blue at 1. The bottom-right triangle shows constraint from white at 0 to dark yellow at 1. Each triangle shows its score rounded to one decimal place.
 
 ### Explore and export interactive heatmaps
 

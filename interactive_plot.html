@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} · Schwartz values by lyric line</title>
+  <title>${title} · Schwartz values by ${unit}</title>
   <style>
     body {
       margin: 0;
@@ -69,7 +69,7 @@
       pointer-events: none;
     }
     #preview-label { display: block; font-size: .8rem; }
-    #preview-line { white-space: pre-wrap; }
+    #preview-text { white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -81,18 +81,18 @@
       <a id="download-svg" class="download" download>Download SVG</a>
     </div>
     <p id="export-status" role="status"></p>
-    <p class="hint">Hover over a column or select it to preview its lyric line.</p>
+    <p class="hint">Hover over a column or select it to preview its text.</p>
     <noscript><p class="hint">Enable JavaScript to view this heatmap.</p></noscript>
     <div id="chart-scroll">
       <div class="chart" data-filename="${filename}">
         <img id="chart-image" width="${display_width}" height="${display_height}"
-             alt="Schwartz value scores by lyric line for ${title}">
-        <div id="columns" role="group" aria-label="Lyric line previews">${columns}</div>
+             alt="Schwartz value scores by ${unit} for ${title}">
+        <div id="columns" role="group" aria-label="Text previews">${columns}</div>
       </div>
     </div>
     <div id="preview" role="tooltip" hidden>
       <strong id="preview-label"></strong>
-      <span id="preview-line"></span>
+      <span id="preview-text"></span>
     </div>
   </main>
   <script type="application/json" id="charts">${images}</script>
@@ -108,7 +108,7 @@
     const chartUrls = new Map();
     const preview = document.getElementById("preview");
     const previewLabel = document.getElementById("preview-label");
-    const previewLine = document.getElementById("preview-line");
+    const previewText = document.getElementById("preview-text");
     let activeColumn;
     let previewAnchoredToColumn = false;
 
@@ -140,7 +140,7 @@
       previewAnchoredToColumn = anchoredToColumn;
       if (activeColumn !== column) {
         previewLabel.textContent = column.dataset.label;
-        previewLine.textContent = column.dataset.line;
+        previewText.textContent = column.dataset.segment;
         preview.hidden = false;
         activeColumn = column;
       }

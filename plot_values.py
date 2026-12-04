@@ -15,10 +15,9 @@ from matplotlib.axes import Axes
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.figure import Figure
-from pyvalues import RefinedValuesWithAttainment, ValuesAnnotatedDocument
+from song_results import ScoredSong, SegmentMode
 
 
-ScoredSong = ValuesAnnotatedDocument[RefinedValuesWithAttainment]
 ATTAINED_COLORS = LinearSegmentedColormap.from_list(
     "attained", ["#ffffff", "#7798d2", "#0b226b"], N=2048,
 )
@@ -32,6 +31,7 @@ SCORE_VIEWS = {
     "constrained": ("constrained",),
 }
 SCORE_VIEW_LABELS = {"both": "Both", "attained": "Attained only", "constrained": "Constrained only"}
+PLOT_UNITS = {"line": "Lyric line", "part": "Song part", "song": "Song"}
 CELL_CORNERS = ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))
 SPLIT_CELLS = {
     "attained": (CELL_CORNERS[:2] + CELL_CORNERS[3:], (-0.145, -0.27)),
@@ -60,9 +60,10 @@ def read_songs(results_path: Path) -> list[ScoredSong]:
 
 
 def plot_song(
-    axis: Axes, lines: list[dict[str, dict[str, float]]], plot_metric: str = "both"
+    axis: Axes, scores_by_segment: list[dict[str, dict[str, float]]],
+    plot_metric: str = "both", segment_on: SegmentMode = "line",
 ) -> tuple[PolyCollection, ...]:
-    value_names = list(lines[0])
+    value_names = list(scores_by_segment[0])
     layers = []
     for metric in SCORE_VIEWS[plot_metric]:
         cmap = SCORE_COLORS[metric]
@@ -71,7 +72,7 @@ def plot_song(
         )
         cells = []
         cell_scores = []
-        for column, scores in enumerate(lines, start=1):
+        for column, scores in enumerate(scores_by_segment, start=1):
             for row, name in enumerate(value_names, start=1):
                 score = scores[name][metric]
                 cell_scores.append(score)
@@ -90,33 +91,37 @@ def plot_song(
         axis.add_collection(layer, autolim=False)
         layers.append(layer)
 
-    axis.set_xticks(range(1, len(lines) + 1))
+    axis.set_xticks(range(1, len(scores_by_segment) + 1))
     axis.set_yticks(range(1, len(value_names) + 1), value_names)
-    axis.set_xlim(0.5, len(lines) + 0.5)
+    axis.set_xlim(0.5, len(scores_by_segment) + 0.5)
     axis.set_ylim(len(value_names) + 0.5, 0.5)
     axis.set_aspect("equal")
     axis.tick_params(axis="both", length=0, labelsize=8.5, pad=5, colors=TEXT_COLOR)
-    axis.set_xlabel("Lyric line number", fontsize=10, color=TEXT_COLOR, labelpad=8)
+    unit = PLOT_UNITS[segment_on]
+    axis.set_xlabel(unit if segment_on == "song" else f"{unit} number",
+                    fontsize=10, color=TEXT_COLOR, labelpad=8)
     axis.spines[:].set_visible(False)
     return tuple(layers)
 
 
 def build_song_figure(
-    lines: list[dict[str, dict[str, float]]], title: str, plot_metric: str
+    scores_by_segment: list[dict[str, dict[str, float]]], title: str, plot_metric: str,
+    segment_on: SegmentMode = "line",
 ) -> tuple[Figure, Axes]:
     wrapped_title = fill(title, width=72)
-    cell_size = max(0.47, 0.08 * len(str(len(lines))))
-    grid_width, grid_height = cell_size * len(lines), cell_size * len(lines[0])
+    cell_size = max(0.47, 0.08 * len(str(len(scores_by_segment))))
+    grid_width = cell_size * len(scores_by_segment)
+    grid_height = cell_size * len(scores_by_segment[0])
     bottom = 1.4
     width = max(7.5, 2.45 + grid_width + 0.32)
     height = bottom + grid_height + 1.08 + 0.2 * wrapped_title.count("\n")
     left = (width - grid_width + 2.45 - 0.32) / 2
     figure = Figure(figsize=(width, height), facecolor="#f7f9fb")
     axis = figure.add_axes((left / width, bottom / height, grid_width / width, grid_height / height))
-    layers = plot_song(axis, lines, plot_metric)
+    layers = plot_song(axis, scores_by_segment, plot_metric, segment_on)
 
     figure.text(
-        0.32 / width, 1 - 0.22 / height, "Schwartz values by lyric line",
+        0.32 / width, 1 - 0.22 / height, f"Schwartz values by {PLOT_UNITS[segment_on].lower()}",
         fontsize=22, weight="bold", color=TEXT_COLOR, va="top",
     )
     figure.text(
@@ -138,16 +143,19 @@ def build_song_figure(
 
 
 def interactive_song_html(
-    lines: list[dict[str, dict[str, float]]], segments: list[str] | None,
-    title: str, filename: str, plot_metric: str,
+    scores_by_segment: list[dict[str, dict[str, float]]], segments: list[str] | None,
+    title: str, filename: str, plot_metric: str, segment_on: SegmentMode = "line",
 ) -> str:
-    figure, axis = build_song_figure(lines, title, plot_metric)
+    figure, axis = build_song_figure(scores_by_segment, title, plot_metric, segment_on)
     width, height = figure.get_size_inches()
     grid = axis.get_position()
     # Embed the SVGs for offline viewing and browser downloads.
     images = {}
     for view in SCORE_VIEWS:
-        view_figure = figure if view == plot_metric else build_song_figure(lines, title, view)[0]
+        view_figure = (
+            figure if view == plot_metric
+            else build_song_figure(scores_by_segment, title, view, segment_on)[0]
+        )
         with BytesIO() as image:
             view_figure.savefig(image, format="svg", dpi=EXPORT_DPI)
             images[view] = b64encode(image.getvalue()).decode("ascii")
@@ -159,17 +167,19 @@ def interactive_song_html(
         options.append(f'<option value="{view}"{selected}>{label}</option>')
 
     columns = []
-    for number, line in enumerate(segments or ["Lyric text unavailable."] * len(lines), start=1):
-        label = f"Line {number}"
-        lyric = escape(line)
+    lyrics = segments or ["Lyric text unavailable."] * len(scores_by_segment)
+    for number, segment in enumerate(lyrics, start=1):
+        label = "Full song" if segment_on == "song" else f"{segment_on.capitalize()} {number}"
+        lyric = escape(segment)
         columns.append(
-            f'<button type="button" data-label="{label}" data-line="{lyric}" '
+            f'<button type="button" data-label="{label}" data-segment="{lyric}" '
             f'aria-label="{label}: {lyric}"></button>'
         )
 
     template = Path(__file__).with_name("interactive_plot.html").read_text(encoding="utf-8")
     return Template(template).substitute(
         title=escape(title), filename=escape(filename), options="\n".join(options),
+        unit=PLOT_UNITS[segment_on].lower(),
         columns="\n".join(columns), images=dumps(images),
         grid_left=f"{grid.x0:.8%}", grid_top=f"{1 - grid.y1:.8%}",
         grid_width=f"{grid.width:.8%}", grid_height=f"{grid.height:.8%}",
@@ -180,9 +190,12 @@ def interactive_song_html(
 
 def save_song_figure(
     song: ScoredSong, title: str, plot_path: Path, plot_metric: str = "both",
+    segment_on: SegmentMode = "line",
 ) -> None:
-    lines = [score.model_dump(by_alias=True) for score in song.values]
-    html = interactive_song_html(lines, song.segments, title, plot_path.stem, plot_metric)
+    scores_by_segment = [score.model_dump(by_alias=True) for score in song.values]
+    html = interactive_song_html(
+        scores_by_segment, song.segments, title, plot_path.stem, plot_metric, segment_on,
+    )
 
     with NamedTemporaryFile(dir=plot_path.parent, delete=False) as temporary:
         temporary_path = Path(temporary.name)
@@ -212,8 +225,13 @@ def figure_filenames(titles: list[str]) -> list[str]:
     return filenames
 
 
-def save_plots(results_path: Path, plot_dir: Path, plot_metric: str = "both") -> int:
+def save_plots(
+    results_path: Path, plot_dir: Path, plot_metric: str = "both", *,
+    segment_on: SegmentMode | None = None,
+) -> int:
     songs = read_songs(results_path)
+    if segment_on and any(song.segment_on not in (None, segment_on) for song in songs):
+        raise ValueError(f"--segment-on {segment_on} does not match the recorded segmentation mode.")
     titles = [song.id or f"Song {index}" for index, song in enumerate(songs, start=1)]
     paths = [plot_dir / name for name in figure_filenames(titles)]
     results_file = results_path.resolve()
@@ -222,5 +240,8 @@ def save_plots(results_path: Path, plot_dir: Path, plot_metric: str = "both") ->
 
     plot_dir.mkdir(parents=True, exist_ok=True)
     for song, title, path in zip(songs, titles, paths):
-        save_song_figure(song, title, path, plot_metric)
+        mode = song.segment_on or segment_on
+        if mode is None:
+            mode = "part" if any("\n" in text for text in song.segments or []) else "line"
+        save_song_figure(song, title, path, plot_metric, mode)
     return len(songs)
