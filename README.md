@@ -2,15 +2,44 @@
 
 Score song lyrics for the 19 refined Schwartz values with the ValuesML-trained Hierocles of Alexandria classifier. Each song is a document that can be scored by line, part, or whole song.
 
+## Setup
+
+Download and extract the repository using **Code → Download ZIP** on GitHub, or clone it with Git.
+
+1. Open a terminal (PowerShell on Windows) and install `uv` using the command for your operating system. [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+
+   **Windows (PowerShell)**
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   **macOS and Linux**
+
+   ```sh
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Close and reopen your terminal after installing `uv`.
+
+2. Change to the repository folder and install the locked dependencies. Replace `path/to/repo` with the folder you extracted or cloned.
+
+   ```sh
+   cd "path/to/repo"
+   uv sync --locked
+   ```
+
+   `uv` downloads Python 3.11 if needed and installs the dependencies from `uv.lock` in `.venv`. You can run the commands below without activating the environment.
+
 ## Run the sample
 
-Open PowerShell in this project folder and run the following command. The `uv` package manager sets up Python 3.11 and installs the versions recorded in `uv.lock`. [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+From the repository folder, run the following command to score the three synthetic songs in `lyrics/`.
 
 ```powershell
 uv run main.py
 ```
 
-The `lyrics/` directory contains three synthetic songs. The command automatically downloads the pinned Hierocles of Alexandria checkpoint from Hugging Face on the first run. Allow about 17 GB for the weights. Rerunning the command after an interruption fetches the missing files, and later runs can load the complete cache offline. [Model checkpoint](https://huggingface.co/SotirisLegkas/multi-head-xlm-xl-tokens-38/tree/0cabc94028e02563bfbc1d733ad22b16b1403afe)
+The command automatically downloads the pinned Hierocles of Alexandria checkpoint from Hugging Face on the first run. Allow about 17 GB for the weights. Rerunning the command after an interruption fetches the missing files, and later runs can load the complete cache offline. [Model checkpoint](https://huggingface.co/SotirisLegkas/multi-head-xlm-xl-tokens-38/tree/0cabc94028e02563bfbc1d733ad22b16b1403afe)
 
 The classifier uses CPU inference on machines without a supported CUDA GPU, including those with Intel Iris Xe only. CPU inference needs enough available memory to load the model and can be slow.
 
